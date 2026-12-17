@@ -209,6 +209,39 @@ real domain.
 - **Menus** (*Admin → Menu nawigacji*): `main` (header) and `footer`. Items link to a page,
   a LARP, a built-in page or a URL, with one level of dropdowns.
 
+## Moving content from the old Google Site
+
+`app:import:google-sites` downloads every page of the old site
+(https://sites.google.com/lastajemnic.org/lastajemnic by default, or the address given
+as an argument) and copies its text: headings, paragraphs, lists, links and YouTube
+videos. Images are not copied; the preview counts them and `-v` lists their addresses.
+
+```bash
+php bin/console app:import:google-sites            # preview: what goes where, nothing saved
+php bin/console app:import:google-sites -v         # preview with the text of each page
+php bin/console app:import:google-sites --apply    # save
+```
+
+Where each page goes:
+
+- A page whose address ends like a LARP's address (`…/nasze-larpy/vault-47` → LARP
+  `vault-47`) fills that LARP's description, if it is empty.
+- Any other page becomes a page with the same last address part (`…/kontakt` → `/kontakt`),
+  with a text block per heading and a video block per film. New pages are drafts unless
+  `--publish` is given. An existing page is filled only if it has no blocks of its own.
+- The front page, pages with no text, and pages that repeat another page are skipped.
+
+Change where a page goes, or skip it, with `-m path=page:slug`, `-m path=larp:slug` or
+`-m path=skip` (the path as the preview shows it), for example
+`-m "strona-główna/stowarzyszenie=page:czlonkowie-stowarzyszenia"`.
+
+Nothing written in the admin panel is overwritten. `--force` adds the imported blocks
+below a page's own blocks and replaces LARP descriptions. Imported blocks are labelled
+"Google Sites: …" in the admin panel, and running the command again replaces them (and
+imported LARP descriptions) instead of adding a second copy.
+
+The server needs outbound HTTPS access to sites.google.com.
+
 ## Project layout
 
 ```
